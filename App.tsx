@@ -1,5 +1,26 @@
+```react
 import React, { useState } from 'react';
-import { Shield, Smartphone, Code, Copy, Check, Lock, Terminal, ShieldAlert, Zap, Activity, LockKeyhole, XCircle, Gamepad2, Type } from 'lucide-react';
+import { 
+  Shield, 
+  Smartphone, 
+  Code, 
+  Copy, 
+  Check, 
+  Lock, 
+  Terminal, 
+  ShieldAlert, 
+  Zap, 
+  Activity, 
+  LockKeyhole, 
+  Gamepad2, 
+  Type 
+} from 'lucide-react';
+
+/**
+ * Gerador VIP v8.1 - Blue Edition
+ * Sistema de criptografia baseada em Hardware (HWID)
+ * Desenvolvido para sincronização de replays do Free Fire.
+ */
 
 export default function App() {
   const [targetHwid, setTargetHwid] = useState('');
@@ -8,7 +29,7 @@ export default function App() {
   const [generatedScript, setGeneratedScript] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // Função matemática para esconder o HWID no código
+  // Função matemática para gerar o deslocamento (offset) baseado no HWID
   const getOffset = (key) => {
     let sum = 0;
     for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
@@ -18,14 +39,14 @@ export default function App() {
   const generateSecureScript = () => {
     if (!targetHwid || !gameVersion || !headlineName) return;
 
-    // Lógica do sincronizador usando as variáveis customizáveis
+    // Lógica do sincronizador (O "Coração" do script)
     const coreLogic = `SRC="/sdcard/Android/data/com.dts.freefiremax/files/MReplays"; DST="/sdcard/Android/data/com.dts.freefireth/files/MReplays"; VERSION="${gameVersion}"; MARKER="$DST/.transfer_interna"; [ -d "$SRC" ] && mkdir -p "$DST" && touch "$MARKER" && RECENT_BIN=$(ls -t "$SRC"/*.bin 2>/dev/null | head -1) && RECENT_JSON=$(ls -t "$SRC"/*.json 2>/dev/null | head -1) && [ -n "$RECENT_BIN" ] && cp -f "$RECENT_BIN" "$DST/" && cp -f "$RECENT_JSON" "$DST/" && BIN_NAME=$(basename "$RECENT_BIN") && JSON_NAME=$(basename "$RECENT_JSON") && chmod 666 "$DST/$BIN_NAME" "$DST/$JSON_NAME" && sed -i "s/\\"[Vv]ersion\\":\\"[^\\"]*\\"/\\"Version\\":\\"${gameVersion}\\"/g" "$DST/$JSON_NAME" && touch -r "$RECENT_BIN" "$DST/$BIN_NAME" && touch -r "$RECENT_JSON" "$DST/$JSON_NAME" && rm -f "$MARKER" && echo "=======================================" && echo "      ${headlineName.toUpperCase()}      " && echo "======================================="`.trim();
 
     const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
     const offset = getOffset(targetHwid);
     const shiftedAlphabet = alphabet.split('').map((_, i) => alphabet[(i + offset) % alphabet.length]).join('');
     
-    // Encriptação
+    // Processo de Criptografia Baseada em Hardware
     const b64 = btoa(coreLogic);
     const payloadWithToken = "CHE_OK" + b64;
     
@@ -34,7 +55,7 @@ export default function App() {
       return idx === -1 ? char : shiftedAlphabet[idx];
     }).join('');
 
-    // Wrapper v8.0: Reconstroi a chave dinamicamente.
+    // Wrapper Final (O código que o cliente cola no Brevent/Termux)
     const wrapper = `H=$(settings get secure android_id);n=0;for i in $(echo $H | sed 's/./& /g');do n=$((n + $(printf '%d' "'$i")));done;o=$(( (n % 40) + 5 ));a='${alphabet}';s=$(echo $a | sed "s/^.\\{$o\\}\\(.*\\)/\\1$(echo $a | cut -c1-$o)/");d=$(echo '${encrypted}' | tr "$s" "$a");if echo "$d" | grep -q "^CHE_OK";then eval $(echo "$d" | sed 's/^CHE_OK//' | base64 -d 2>/dev/null || echo "$d" | sed 's/^CHE_OK//' | base64 -D);else echo "=======================================";echo "      ACESSO BLOQUEADO: $H";echo "=======================================";fi`.trim();
 
     setGeneratedScript(wrapper);
@@ -42,17 +63,20 @@ export default function App() {
 
   const handleCopy = () => {
     if (!generatedScript) return;
-    const textArea = document.createElement("textarea");
-    textArea.value = generatedScript;
-    textArea.style.position = "fixed";
-    textArea.style.left = "-9999px";
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    document.execCommand('copy');
-    document.body.removeChild(textArea);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      const textArea = document.createElement("textarea");
+      textArea.value = generatedScript;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      navigator.clipboard.writeText(generatedScript);
+    }
   };
 
   return (
@@ -63,15 +87,15 @@ export default function App() {
             <LockKeyhole size={28} />
           </div>
           <h1 className="text-2xl font-black tracking-tighter italic uppercase">VIP ENCRYPTOR v8.1</h1>
-          <p className="text-slate-500 text-sm mt-1 font-bold italic tracking-wide text-blue-400">Edição Blue Headline & Version Control</p>
+          <p className="text-slate-500 text-sm mt-1 font-bold italic tracking-wide text-blue-400">Blue Edition & Version Control</p>
         </header>
 
         <main className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
           <div className="space-y-6 relative z-10">
-            {/* Campo HWID */}
+            {/* Input HWID */}
             <div>
               <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-2">
-                <Smartphone size={12} /> ID do Dispositivo do Cliente
+                <Smartphone size={12} /> HWID do Cliente
               </label>
               <input 
                 type="text" 
@@ -83,28 +107,26 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-               {/* Campo Versão do Jogo */}
+               {/* Input Versão */}
                <div>
                 <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-2">
                   <Gamepad2 size={12} /> Versão do Jogo
                 </label>
                 <input 
                   type="text" 
-                  placeholder="Ex: 1.122.25"
                   className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all font-mono text-zinc-300 text-sm"
                   value={gameVersion}
                   onChange={(e) => setGameVersion(e.target.value)}
                 />
               </div>
 
-              {/* Campo Nome da Headline */}
+              {/* Input Headline */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-2">
-                  <Type size={12} /> Nome da Loja / Headline
+                  <Type size={12} /> Texto Headline
                 </label>
                 <input 
                   type="text" 
-                  placeholder="Ex: MINHA LOJA VIP"
                   className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all font-mono text-zinc-300 text-sm"
                   value={headlineName}
                   onChange={(e) => setHeadlineName(e.target.value)}
@@ -125,7 +147,7 @@ export default function App() {
                 <div className="flex items-center justify-between">
                   <span className="text-[9px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
                     <Activity size={12} className="animate-pulse" />
-                    Payload Blue Blindado
+                    Payload Blindado
                   </span>
                   <button 
                     onClick={handleCopy}
@@ -143,11 +165,11 @@ export default function App() {
                 </div>
 
                 <div className="bg-blue-500/5 border border-blue-500/10 p-4 rounded-xl">
-                  <h4 className="text-blue-400 text-[10px] font-bold mb-2 flex items-center gap-2 uppercase tracking-tighter italic">
-                    <ShieldAlert size={12} /> Próximo Passo:
+                  <h4 className="text-blue-400 text-[10px] font-bold mb-1 flex items-center gap-2 italic uppercase">
+                    <ShieldAlert size={12} /> Segurança HWID:
                   </h4>
                   <p className="text-[10px] text-slate-500 leading-relaxed">
-                    O script gerado agora usará a versão <strong>{gameVersion}</strong> e exibirá a mensagem <strong>"{headlineName.toUpperCase()}"</strong> ao finalizar a cópia no telemóvel do cliente.
+                    O script acima está travado para o ID informado. O código real foi ocultado através de uma cifra de substituição matemática baseada no hardware.
                   </p>
                 </div>
               </div>
@@ -162,3 +184,6 @@ export default function App() {
     </div>
   );
 }
+
+```
+                
